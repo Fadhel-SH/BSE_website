@@ -10,6 +10,9 @@ export default defineConfig(({ mode }) => ({
     port: 8080,
     hmr: {
       overlay: false
+    },
+    watch: {
+      ignored: ["**/*.zip", "**/*.7z", "**/*.rar"]
     }
   },
   plugins: [react(), mode === "development" && componentTagger()].filter(Boolean),

@@ -2,10 +2,12 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft, ArrowRight, Users, Award, Calendar, GraduationCap,
-  Newspaper, Building2, Mail, Layers, MapPin, Phone, Clock, Ticket, Sparkles, BookOpen, Download,
+  Building2, Mail, Layers, MapPin, Phone, Clock, Ticket, Sparkles, BookOpen, Download,
+  Archive, Scale, FileText, FolderOpen, Camera,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { externalUrls, localizedUrl } from "@/data/navigation";
 import MembershipCTASection from "@/components/MembershipCTASection";
 import imgSkyline from "@/assets/hero-skyline.jpg";
 import imgConference from "@/assets/hero-conference.jpg";
@@ -20,6 +22,21 @@ const img = {
   news: imgAward,
   committees: imgConference,
   membership: imgAward,
+};
+
+const publicationCovers = {
+  times: {
+    ar: "https://bse.bh/wp-content/uploads/Mohandis-scaled.jpg",
+    en: "https://bse.bh/wp-content/uploads/Mohandis-scaled.jpg",
+  },
+  magazine: {
+    ar: "https://bse.bh/wp-content/uploads/cover-AR-final-scaled.jpg",
+    en: "https://bse.bh/wp-content/uploads/cover-EN-final-scaled.jpg",
+  },
+  other: {
+    ar: "https://bse.bh/wp-content/uploads/Annualreport-cover-2023-1.jpg",
+    en: "https://bse.bh/wp-content/uploads/Annua-lreport-Eng-cover-2023.jpg",
+  },
 };
 
 const fade = {
@@ -58,9 +75,10 @@ const SectionHead = ({
 const MoreButton = ({ href, label, variant = "default" }: { href: string; label: string; variant?: "default" | "outline" | "secondary" }) => {
   const { lang } = useLanguage();
   const Arrow = lang === "ar" ? ArrowLeft : ArrowRight;
+  const isExternal = href.startsWith("http");
   return (
     <Button asChild variant={variant} className="rounded-full group">
-      <a href={href}>
+      <a href={href} target={isExternal ? "_blank" : undefined} rel={isExternal ? "noopener noreferrer" : undefined}>
         <span className="flex items-center gap-2">
           {label}
           <Arrow className="w-4 h-4 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
@@ -74,7 +92,7 @@ const MoreButton = ({ href, label, variant = "default" }: { href: string; label:
 type EventCat = "events" | "conferences" | "programs";
 
 const EventsSection = () => {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const [cat, setCat] = useState<EventCat>("events");
 
   const tabs: { id: EventCat; ar: string; en: string; icon: typeof Calendar }[] = [
@@ -100,6 +118,13 @@ const EventsSection = () => {
       { d: "—", m: "مستمر", me: "Ongoing", ar: "برنامج الإرشاد المهني للمهندسين", en: "Engineers Mentorship Program", locAr: "عن بُعد", locEn: "Online", tagAr: "إرشاد", tagEn: "Mentorship", img: img.about },
     ],
   };
+
+  const detailsHref =
+    cat === "events"
+      ? localizedUrl(externalUrls.event.home, lang)
+      : cat === "conferences"
+        ? localizedUrl(externalUrls.bse.conferences, lang)
+        : localizedUrl(externalUrls.training.courses, lang);
 
   return (
     <section id="events" className="relative py-20 md:py-28 bg-gradient-to-b from-background via-muted/40 to-background overflow-hidden">
@@ -186,7 +211,7 @@ const EventsSection = () => {
                   <span className="text-xs text-muted-foreground flex items-center gap-1.5">
                     <Clock className="w-3.5 h-3.5" /> {t("التسجيل متاح", "Registration open")}
                   </span>
-                  <MoreButton href="/#events" variant="outline" label={t("التفاصيل", "Details")} />
+                  <MoreButton href={detailsHref} variant="outline" label={t("التفاصيل", "Details")} />
                 </div>
               </article>
             ))}
@@ -199,6 +224,8 @@ const EventsSection = () => {
 
 const HomeSections = () => {
   const { lang, t } = useLanguage();
+  const bseUrl = (key: keyof typeof externalUrls.bse) => localizedUrl(externalUrls.bse[key], lang);
+  const trainingUrl = (key: keyof typeof externalUrls.training) => localizedUrl(externalUrls.training[key], lang);
 
   return (
     <>
@@ -267,32 +294,32 @@ const HomeSections = () => {
             </Reveal>
             <Reveal>
               <Button asChild variant="secondary" className="rounded-full">
-                <a href="/#news">{t("كل الأخبار", "All news")}</a>
+                <a href={bseUrl("news")} target="_blank" rel="noopener noreferrer">{t("كل الأخبار", "All news")}</a>
               </Button>
             </Reveal>
           </div>
 
           <div className="mt-12 grid lg:grid-cols-[1.5fr_1fr] gap-6">
             <Reveal>
-              <a href="/article/1" className="group block relative rounded-3xl overflow-hidden h-full min-h-[22rem]">
+              <a href={localizedUrl(externalUrls.bse.news, lang)} target="_blank" rel="noopener noreferrer" className="group block relative rounded-3xl overflow-hidden h-full min-h-[22rem]">
                 <img
                   src={img.news}
-                  alt={t("خبر رئيسي", "Featured news")}
+                  alt={t("أرشيف أخبار الجمعية", "Society news archive")}
                   loading="lazy"
                   className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-blue-950 via-blue-950/60 to-transparent" />
                 <div className="relative h-full flex flex-col justify-end p-7">
                   <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-blue-500 text-white w-fit mb-3">
-                    {t("خبر رئيسي", "Featured")}
+                    {t("قسم", "Section")}
                   </span>
                   <h3 className="text-2xl md:text-3xl font-bold text-white leading-snug mb-2">
-                    {t("الجمعية توقّع شراكة لدعم الاستدامة الهندسية", "Society signs partnership to support engineering sustainability")}
+                    {t("أرشيف أخبار الجمعية", "Society news archive")}
                   </h3>
                   <p className="text-blue-100/80 text-sm max-w-xl">
                     {t(
-                      "اتفاقية جديدة لتعزيز الممارسات المستدامة في المشاريع الهندسية بالمملكة وتأهيل المهندسين في مجالات الطاقة النظيفة.",
-                      "A new agreement promoting sustainable practices in the Kingdom's engineering projects and upskilling engineers in clean energy."
+                      "كل الأخبار والبيانات الرسمية الصادرة عن جمعية المهندسين البحرينية.",
+                      "All news and official statements released by the Bahrain Society of Engineers."
                     )}
                   </p>
                 </div>
@@ -301,91 +328,104 @@ const HomeSections = () => {
 
             <div className="space-y-4">
               {[
-                { ar: "التحول الرقمي في القطاع الهندسي", en: "Digital transformation in engineering", tagAr: "مقال", tagEn: "Article" },
-                { ar: "معايير السلامة في مواقع البناء", en: "Safety standards on construction sites", tagAr: "مقال", tagEn: "Article" },
-                { ar: "مستقبل الطاقة المتجددة في البحرين", en: "The future of renewable energy in Bahrain", tagAr: "رأي", tagEn: "Opinion" },
-                { ar: "تقرير: سوق العمل الهندسي 2026", en: "Report: the 2026 engineering job market", tagAr: "تقرير", tagEn: "Report" },
-              ].map((a, i) => (
-                <Reveal key={a.en}>
-                  <a
-                    href={`/article/${i + 1}`}
-                    className="flex gap-4 rounded-2xl border border-white/15 bg-white/5 backdrop-blur-sm p-4 hover:bg-white/10 hover:border-blue-400/50 transition-all"
-                  >
-                    <div className="w-10 h-10 rounded-xl bg-blue-500/20 grid place-items-center shrink-0">
-                      <Newspaper className="w-4 h-4 text-blue-200" />
-                    </div>
-                    <div className="min-w-0">
-                      <span className="text-[10px] font-bold text-blue-300">{t(a.tagAr, a.tagEn)}</span>
-                      <h4 className="font-semibold leading-snug text-white">{t(a.ar, a.en)}</h4>
-                    </div>
-                  </a>
-                </Reveal>
-              ))}
+                { icon: Calendar, ar: "الفعاليات والأنشطة", en: "Events & Activities", tagAr: "فعاليات", tagEn: "Events", url: externalUrls.bse.eventsActivities },
+                { icon: Ticket, ar: "المؤتمرات", en: "Conferences", tagAr: "مؤتمرات", tagEn: "Conferences", url: externalUrls.bse.conferences },
+                { icon: Users, ar: "الأنشطة وخدمة المجتمع", en: "Community Activities", tagAr: "مجتمع", tagEn: "Community", url: externalUrls.bse.community },
+                { icon: Mail, ar: "التعاميم الإدارية", en: "Administrative Circulars", tagAr: "تعاميم", tagEn: "Circulars", url: externalUrls.bse.adminCirculars },
+              ].map((a) => {
+                const Icon = a.icon;
+                return (
+                  <Reveal key={a.en}>
+                    <a
+                      href={localizedUrl(a.url, lang)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex gap-4 rounded-2xl border border-white/15 bg-white/5 backdrop-blur-sm p-4 hover:bg-white/10 hover:border-blue-400/50 transition-all"
+                    >
+                      <div className="w-10 h-10 rounded-xl bg-blue-500/20 grid place-items-center shrink-0">
+                        <Icon className="w-4 h-4 text-blue-200" />
+                      </div>
+                      <div className="min-w-0">
+                        <span className="text-[10px] font-bold text-blue-300">{t(a.tagAr, a.tagEn)}</span>
+                        <h4 className="font-semibold leading-snug text-white">{t(a.ar, a.en)}</h4>
+                      </div>
+                    </a>
+                  </Reveal>
+                );
+              })}
             </div>
           </div>
 
-          {/* Sub-articles: editorial magazine grid */}
+          {/* Media sections: categories & official documents */}
           <div id="articles" className="mt-16">
             <Reveal className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
               <div>
                 <span className="text-xs font-bold tracking-widest uppercase text-blue-300">
-                  {t("المقالات", "Articles")}
+                  {t("المقالات والأقسام", "Articles & Sections")}
                 </span>
                 <h3 className="text-2xl md:text-3xl font-bold text-white mt-2">
-                  {t("مقالات وأقلام هندسية", "Engineering columns & insights")}
+                  {t("أقسام المحتوى والوثائق الرسمية", "Content sections & official documents")}
                 </h3>
                 <p className="text-blue-100/70 text-sm mt-2 max-w-xl">
                   {t(
-                    "قراءات مهنية يكتبها مهندسون وخبراء في الاستدامة، إدارة المشاريع، والتقنيات الحديثة.",
-                    "Professional reads by engineers and experts on sustainability, project management and emerging technology."
+                    "تصفح أرشيف الجمعية، معرض الصور، الأنظمة واللوائح، وتقارير الجمعية العمومية.",
+                    "Browse the Society archive, photo gallery, by-laws and regulations, and general assembly reports."
                   )}
                 </p>
               </div>
               <Button asChild variant="secondary" className="rounded-full w-fit">
-                <a href="/#articles">{t("كل المقالات", "All articles")}</a>
+                <a href={bseUrl("home")} target="_blank" rel="noopener noreferrer">{t("الموقع الرسمي", "Official website")}</a>
               </Button>
             </Reveal>
 
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
               {[
-                { ar: "الهندسة الخضراء ومدن المستقبل", en: "Green engineering and future cities", catAr: "استدامة", catEn: "Sustainability", authorAr: "م. أحمد الشيخ", authorEn: "Eng. Ahmed Alshaikh", min: 6, img: img.about },
-                { ar: "الذكاء الاصطناعي في إدارة الأصول", en: "AI in asset management", catAr: "تقنية", catEn: "Technology", authorAr: "م. نورة العلي", authorEn: "Eng. Noura Alali", min: 8, img: img.training },
-                { ar: "الصيانة التنبؤية: من النظرية للتطبيق", en: "Predictive maintenance in practice", catAr: "صيانة", catEn: "Maintenance", authorAr: "م. خالد المطوع", authorEn: "Eng. Khalid Almutawa", min: 5, img: img.events },
-              ].map((a, i) => (
-                <Reveal key={a.en}>
-                  <a
-                    href={`/article/${i + 1}`}
-                    className="group flex flex-col h-full rounded-3xl overflow-hidden border border-white/15 bg-white/5 backdrop-blur-sm hover:border-blue-400/60 transition-all"
-                  >
-                    <div className="relative h-40 overflow-hidden">
-                      <img
-                        src={a.img}
-                        alt={t(a.ar, a.en)}
-                        loading="lazy"
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                      />
-                      <span className="absolute top-3 start-3 text-[10px] font-bold px-3 py-1 rounded-full bg-blue-500 text-white">
-                        {t(a.catAr, a.catEn)}
-                      </span>
-                    </div>
-                    <div className="p-5 flex flex-col gap-3 flex-1">
-                      <h4 className="font-bold text-white leading-snug group-hover:text-blue-200 transition-colors">
-                        {t(a.ar, a.en)}
-                      </h4>
-                      <div className="mt-auto flex items-center justify-between text-[11px] text-blue-100/70">
-                        <span>{t(a.authorAr, a.authorEn)}</span>
-                        <span className="flex items-center gap-1">
-                          <Clock className="w-3 h-3" /> {a.min} {t("د قراءة", "min read")}
+                { icon: Archive, ar: "الأرشيف العام", en: "General Archive", catAr: "أرشيف", catEn: "Archive", descAr: "كل الأخبار والتحديثات والفعاليات السابقة للجمعية في مكان واحد.", descEn: "All previous Society news, updates and activities in one place.", url: externalUrls.bse.news, img: img.news },
+                { icon: Camera, ar: "معرض الصور", en: "Photo Gallery", catAr: "ألبوم", catEn: "Album", descAr: "صور فعاليات الجمعية ومناسباتها من الألبوم الرسمي.", descEn: "Photos from Society events and occasions in the official album.", url: externalUrls.bse.mediaAlbum, img: img.events },
+                { icon: Scale, ar: "الأنظمة واللوائح", en: "By-laws & Regulations", catAr: "حوكمة", catEn: "Governance", descAr: "النظام الأساسي واللوائح والأنظمة المعتمدة في الجمعية.", descEn: "The Society's charter, bylaws and approved regulations.", url: externalUrls.bse.byLaws, img: img.committees },
+                { icon: FileText, ar: "تقارير الجمعية العمومية", en: "AGM Reports", catAr: "تقارير", catEn: "Reports", descAr: "تقارير الجمعية العمومية والوثائق الرسمية المعتمدة.", descEn: "General assembly reports and approved official documents.", url: externalUrls.bse.agmReport, img: img.board },
+              ].map((a) => {
+                const Icon = a.icon;
+                return (
+                  <Reveal key={a.en}>
+                    <a
+                      href={localizedUrl(a.url, lang)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex flex-col h-full rounded-3xl overflow-hidden border border-white/15 bg-white/5 backdrop-blur-sm hover:border-blue-400/60 transition-all"
+                    >
+                      <div className="relative h-40 overflow-hidden">
+                        <img
+                          src={a.img}
+                          alt={t(a.ar, a.en)}
+                          loading="lazy"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                        />
+                        <span className="absolute top-3 start-3 text-[10px] font-bold px-3 py-1 rounded-full bg-blue-500 text-white">
+                          {t(a.catAr, a.catEn)}
+                        </span>
+                        <span className="absolute top-3 end-3 w-9 h-9 rounded-xl bg-blue-500/80 backdrop-blur grid place-items-center">
+                          <Icon className="w-4 h-4 text-white" />
                         </span>
                       </div>
-                    </div>
-                  </a>
-                </Reveal>
-              ))}
+                      <div className="p-5 flex flex-col gap-3 flex-1">
+                        <h4 className="font-bold text-white leading-snug group-hover:text-blue-200 transition-colors">
+                          {t(a.ar, a.en)}
+                        </h4>
+                        <p className="text-xs text-blue-100/70 leading-relaxed">{t(a.descAr, a.descEn)}</p>
+                        <div className="mt-auto flex items-center justify-between text-[11px] text-blue-200">
+                          <span>{t("فتح القسم", "Open section")}</span>
+                          <span className="font-bold">{t("عرض", "View")}</span>
+                        </div>
+                      </div>
+                    </a>
+                  </Reveal>
+                );
+              })}
             </div>
           </div>
 
-          {/* Society publications — Al Mohandis magazine */}
+          {/* Society publications: three edition folders */}
           <div id="publications" className="mt-16 rounded-[2rem] border border-white/15 bg-white/5 backdrop-blur-md p-6 md:p-10">
             <div className="grid lg:grid-cols-[1fr_1.1fr] gap-10 items-center">
               <Reveal>
@@ -393,59 +433,55 @@ const HomeSections = () => {
                   {t("إصدارات الجمعية", "Society Publications")}
                 </span>
                 <h3 className="text-2xl md:text-3xl font-bold text-white mt-2 mb-3">
-                  {t("مجلة المهندس", "Al Mohandis Magazine")}
+                  {t("مجلدات الإصدارات الدورية", "Periodical publication folders")}
                 </h3>
                 <p className="text-blue-100/75 text-sm md:text-base leading-relaxed mb-6">
                   {t(
-                    "المجلة الدورية لجمعية المهندسين البحرينية: تقارير مهنية، ملفات فنية، ومتابعة لأنشطة الجمعية وأخبار القطاع الهندسي في المملكة.",
-                    "The periodical of the Bahrain Society of Engineers: professional reports, technical features and coverage of the Society's activities and the Kingdom's engineering sector."
+                    "ثلاثة مجلدات رئيسية تجمع إصدارات الجمعية: نشرة المهندس، مجلة المهندس، وإصدارات الجمعية الأخرى.",
+                    "Three main folders grouping the Society's publications: Al Mohandis Times, Al Mohandis Magazine, and other Society publications."
                   )}
                 </p>
-                <div className="flex flex-wrap gap-3">
-                  <Button asChild variant="secondary" className="rounded-full">
-                    <a href="/#publications" className="flex items-center gap-2">
-                      <BookOpen className="w-4 h-4" />
-                      {t("اطّلع على أحدث أعداد مجلة المهندس", "Read the latest issues")}
-                    </a>
-                  </Button>
-                  <Button asChild variant="outline" className="rounded-full border-white/40 bg-transparent text-white hover:bg-white hover:text-blue-900">
-                    <a href="/#publications" className="flex items-center gap-2">
-                      <Download className="w-4 h-4" />
-                      {t("أرشيف الإصدارات", "Issue archive")}
-                    </a>
-                  </Button>
-                </div>
+                <MoreButton href={localizedUrl(externalUrls.bse.otherPublications, lang)} label={t("كل الإصدارات", "All publications")} />
               </Reveal>
 
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-3 gap-3 sm:gap-4">
                 {[
-                  { noAr: "العدد ٦٤", noEn: "Issue 64", dAr: "يونيو 2026", dEn: "Jun 2026", img: img.about },
-                  { noAr: "العدد ٦٣", noEn: "Issue 63", dAr: "مارس 2026", dEn: "Mar 2026", img: img.training },
-                  { noAr: "العدد ٦٢", noEn: "Issue 62", dAr: "ديسمبر 2025", dEn: "Dec 2025", img: img.events },
-                ].map((iss, i) => (
-                  <Reveal key={iss.noEn}>
-                    <a
-                      href="/#publications"
-                      className={`group block rounded-2xl overflow-hidden border border-white/20 shadow-2xl transition-transform duration-500 hover:-translate-y-2 ${
-                        i === 0 ? "lg:-translate-y-3 lg:hover:-translate-y-5" : ""
-                      }`}
-                    >
-                      <div className="relative aspect-[3/4]">
-                        <img src={iss.img} alt={t(iss.noAr, iss.noEn)} loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
-                        <div className="absolute inset-0 bg-gradient-to-t from-blue-950 via-blue-950/40 to-blue-900/30" />
-                        <div className="absolute inset-x-0 bottom-0 p-3">
-                          <p className="text-[11px] font-bold text-white">{t(iss.noAr, iss.noEn)}</p>
-                          <p className="text-[10px] text-blue-100/70">{t(iss.dAr, iss.dEn)}</p>
-                        </div>
-                        {i === 0 && (
-                          <span className="absolute top-2 end-2 text-[9px] font-bold px-2 py-0.5 rounded-full bg-blue-500 text-white">
-                            {t("الأحدث", "Latest")}
+                  { icon: Download, ar: "نشرة المهندس", en: "Al Mohandis Times", url: externalUrls.bse.times, cover: publicationCovers.times },
+                  { icon: BookOpen, ar: "مجلة المهندس", en: "Al Mohandis Magazine", url: externalUrls.bse.magazine, cover: publicationCovers.magazine },
+                  { icon: FolderOpen, ar: "إصدارات الجمعية", en: "Society Publications", url: externalUrls.bse.otherPublications, cover: publicationCovers.other },
+                ].map((pub) => {
+                  const Icon = pub.icon;
+                  return (
+                    <Reveal key={pub.en}>
+                      <a
+                        href={localizedUrl(pub.url, lang)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group block rounded-2xl overflow-hidden border border-white/20 shadow-2xl transition-transform duration-500 hover:-translate-y-2"
+                      >
+                        <div className="relative aspect-[3/4]">
+                          <img
+                            src={localizedUrl(pub.cover, lang)}
+                            alt={t(pub.ar, pub.en)}
+                            loading="lazy"
+                            className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-blue-950 via-blue-950/40 to-blue-900/20" />
+                          <span className="absolute top-2 start-2 text-[9px] font-bold px-2 py-0.5 rounded-full bg-blue-500 text-white">
+                            {t("مجلد", "Folder")}
                           </span>
-                        )}
-                      </div>
-                    </a>
-                  </Reveal>
-                ))}
+                          <span className="absolute top-2 end-2 w-8 h-8 rounded-lg bg-white/90 text-blue-900 grid place-items-center">
+                            <Icon className="w-4 h-4" />
+                          </span>
+                          <div className="absolute inset-x-0 bottom-0 p-3">
+                            <p className="text-xs font-bold text-white leading-snug">{t(pub.ar, pub.en)}</p>
+                            <p className="text-[10px] text-blue-100/70 mt-0.5">{t("تصفح", "Browse")}</p>
+                          </div>
+                        </div>
+                      </a>
+                    </Reveal>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -475,7 +511,7 @@ const HomeSections = () => {
                   <p className="text-background/80 text-sm mb-3 max-w-md">
                     {t("مرافق حديثة ومدربون معتمدون لخدمة المهندسين والمؤسسات.", "Modern facilities and certified trainers serving engineers and organisations.")}
                   </p>
-                  <MoreButton href="/about-training-center" variant="secondary" label={t("المزيد", "Learn more")} />
+                  <MoreButton href={trainingUrl("about")} variant="secondary" label={t("المزيد", "Learn more")} />
                 </div>
               </div>
             </Reveal>
@@ -488,7 +524,7 @@ const HomeSections = () => {
                     {t("شهادات معترف بها عالمياً تعزز فرص المهندس المهنية.", "Globally recognised certifications that boost professional opportunities.")}
                   </p>
                 </div>
-                <MoreButton href="/training-accreditations" variant="outline" label={t("الاعتمادات", "Accreditations")} />
+                <MoreButton href={trainingUrl("about")} variant="outline" label={t("الاعتمادات", "Accreditations")} />
               </div>
             </Reveal>
             <Reveal>
@@ -498,7 +534,7 @@ const HomeSections = () => {
                   <h3 className="text-lg font-bold mb-1">{t("مجلس الأمناء", "Board of Trustees")}</h3>
                   <p className="text-sm text-muted-foreground">{t("نخبة من الخبراء تشرف على جودة البرامج.", "Experts overseeing program quality.")}</p>
                 </div>
-                <MoreButton href="/training-trustees" variant="outline" label={t("الأعضاء", "Members")} />
+                <MoreButton href={trainingUrl("about")} variant="outline" label={t("الأعضاء", "Members")} />
               </div>
             </Reveal>
             <Reveal className="md:col-span-2">
@@ -511,8 +547,8 @@ const HomeSections = () => {
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-3">
-                  <MoreButton href="/training-courses" variant="secondary" label={t("تصفح الدورات", "Browse courses")} />
-                  <MoreButton href="/training-center" variant="secondary" label={t("مركز التدريب", "Training center")} />
+                  <MoreButton href={trainingUrl("courses")} variant="secondary" label={t("تصفح الدورات", "Browse courses")} />
+                  <MoreButton href={trainingUrl("home")} variant="secondary" label={t("مركز التدريب", "Training center")} />
                 </div>
               </div>
             </Reveal>
@@ -545,7 +581,9 @@ const HomeSections = () => {
             ].map((p, i) => (
               <Reveal key={p.en}>
                 <a
-                  href="/board-of-directors"
+                  href={bseUrl("currentDirectors")}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="group relative block rounded-[2rem] overflow-hidden border border-border bg-card hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-500"
                 >
                   <div className="relative h-72 overflow-hidden">
@@ -578,7 +616,9 @@ const HomeSections = () => {
             ].map((m, i) => (
               <Reveal key={`${m.en}-${i}`}>
                 <a
-                  href="/board-of-directors"
+                  href={bseUrl("currentDirectors")}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="flex items-center gap-4 rounded-3xl border border-border bg-card p-4 hover:border-primary/50 hover:bg-muted/50 transition-colors h-full"
                 >
                   <div className="w-12 h-12 rounded-2xl bg-primary/10 grid place-items-center shrink-0">
@@ -594,7 +634,7 @@ const HomeSections = () => {
           </div>
 
           <Reveal className="mt-10 text-center">
-            <MoreButton href="/board-of-directors" label={t("جميع أعضاء المجلس", "All board members")} />
+            <MoreButton href={bseUrl("currentDirectors")} label={t("جميع أعضاء المجلس", "All board members")} />
           </Reveal>
         </div>
       </section>
@@ -667,7 +707,7 @@ const HomeSections = () => {
                 </div>
               ))}
               <div className="flex flex-wrap gap-3 pt-1">
-                <MoreButton href="/contact" label={t("صفحة التواصل", "Contact page")} />
+                <MoreButton href={bseUrl("contact")} label={t("صفحة التواصل", "Contact page")} />
                 <Button asChild variant="outline" className="rounded-full">
                   <a
                     href="https://www.google.com/maps/search/?api=1&query=Bahrain+Society+of+Engineers+Juffair"

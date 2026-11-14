@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Briefcase, Building2, CheckCircle, GraduationCap, Heart, Lightbulb, BookOpen, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { externalUrls } from "@/data/navigation";
 import AboutSealMotif from "@/components/about/AboutSealMotif";
 import "@/styles/bse-blueprint.css";
 
@@ -11,6 +12,8 @@ interface MembershipCTASectionProps {
 const MembershipCTASection = ({ currentLang }: MembershipCTASectionProps) => {
   const isArabic = currentLang === "ar";
   const Arrow = isArabic ? ArrowLeft : ArrowRight;
+  const membershipApplicationUrl = isArabic ? externalUrls.bse.membershipApplication.ar : externalUrls.bse.membershipApplication.en;
+  const membershipCategoriesUrl = isArabic ? externalUrls.bse.membershipCategories.ar : externalUrls.bse.membershipCategories.en;
   const memberServices = [
     {
       icon: Briefcase,
@@ -67,10 +70,10 @@ const MembershipCTASection = ({ currentLang }: MembershipCTASectionProps) => {
           </p>
           <div className="flex flex-col gap-3 sm:flex-row">
             <Button asChild className="min-h-11 rounded-none bg-white px-7 font-bold text-[var(--bse-navy)] hover:bg-[var(--bse-sky)]">
-              <a href="/contact">{isArabic ? "قدم الآن" : "Apply now"}<Arrow className="ms-2 h-4 w-4" /></a>
+              <a href={membershipApplicationUrl} target="_blank" rel="noopener noreferrer">{isArabic ? "قدم الآن" : "Apply now"}<Arrow className="ms-2 h-4 w-4" /></a>
             </Button>
             <Button asChild variant="outline" className="min-h-11 rounded-none border-white/50 bg-transparent px-7 font-bold text-white hover:bg-white hover:text-[var(--bse-navy)]">
-              <a href="/about-us">{isArabic ? "مزايا العضوية" : "Membership benefits"}</a>
+              <a href={membershipCategoriesUrl} target="_blank" rel="noopener noreferrer">{isArabic ? "مزايا العضوية" : "Membership benefits"}</a>
             </Button>
           </div>
         </motion.div>

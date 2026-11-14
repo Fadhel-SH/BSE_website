@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { navGroups } from "@/data/navigation";
+import { affiliatedSites, localizedUrl, primaryNavItems } from "@/data/navigation";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Search, ExternalLink, ArrowRight, ArrowLeft, FileText } from "lucide-react";
@@ -12,7 +12,13 @@ const SearchPage = () => {
   const [searchParams] = useSearchParams();
   const query = searchParams.get('q') || '';
   const [searchQuery, setSearchQuery] = useState(query);
-  const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [searchResults, setSearchResults] = useState<{
+    ar: string;
+    en: string;
+    path: string;
+    groupTitle: string;
+    external?: boolean;
+  }[]>([]);
 
   const Arrow = currentLang === "ar" ? ArrowLeft : ArrowRight;
 
@@ -27,25 +33,35 @@ const SearchPage = () => {
     }
 
     const queryLower = searchQuery.toLowerCase();
-    const results: any[] = [];
+    const results: typeof searchResults = [];
 
-    navGroups.forEach(group => {
-      group.items.forEach(item => {
-        const arText = item.ar.toLowerCase();
-        const enText = item.en.toLowerCase();
+    primaryNavItems.forEach((item) => {
+      if (item.ar.toLowerCase().includes(queryLower) || item.en.toLowerCase().includes(queryLower)) {
+        results.push({
+          ...item,
+          path: item.path,
+          groupTitle: t("روابط سريعة", "Quick Links"),
+        });
+      }
+    });
 
-        if (arText.includes(queryLower) || enText.includes(queryLower)) {
+    affiliatedSites.forEach((site) => {
+      const groupTitle = t(site.ar, site.en);
+      site.links.forEach((link) => {
+        if (link.ar.toLowerCase().includes(queryLower) || link.en.toLowerCase().includes(queryLower)) {
           results.push({
-            ...item,
-            groupTitle: currentLang === 'ar' ? group.ar : group.en,
-            groupId: group.id
+            ar: link.ar,
+            en: link.en,
+            path: localizedUrl(link.url, currentLang),
+            groupTitle,
+            external: true,
           });
         }
       });
     });
 
     setSearchResults(results);
-  }, [searchQuery, currentLang]);
+  }, [searchQuery, currentLang, t]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -124,6 +140,8 @@ const SearchPage = () => {
                       <motion.a
                         key={index}
                         href={result.path}
+                        target={result.external ? "_blank" : undefined}
+                        rel={result.external ? "noopener noreferrer" : undefined}
                         initial={{ opacity: 0, x: -20 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ duration: 0.4, delay: 0.3 + index * 0.05 }}

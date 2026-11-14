@@ -1,46 +1,20 @@
-import { useState } from "react";
 import { motion } from "framer-motion";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { navGroups, relatedSites } from "@/data/navigation";
+import { affiliatedSites, localizedUrl, primaryNavItems } from "@/data/navigation";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { ArrowRight, ArrowLeft, ExternalLink, Home, Users, Calendar, FileText, Shield, ChevronRight } from "lucide-react";
+import { ArrowRight, ArrowLeft, ExternalLink, FileText, Globe, Home, Users } from "lucide-react";
 
 const Sitemap = () => {
-  const { lang: currentLang, t } = useLanguage();
-  const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
-
-  const toggleGroup = (groupId: string) => {
-    setExpandedGroups(prev => {
-      const newSet = new Set(prev);
-      if (newSet.has(groupId)) {
-        newSet.delete(groupId);
-      } else {
-        newSet.add(groupId);
-      }
-      return newSet;
-    });
-  };
-
-  const Arrow = currentLang === "ar" ? ArrowLeft : ArrowRight;
-
-  const getGroupIcon = (id: string) => {
-    switch (id) {
-      case "home": return Home;
-      case "about": return Users;
-      case "media": return Calendar;
-      case "members": return Shield;
-      default: return FileText;
-    }
-  };
+  const { lang, t } = useLanguage();
+  const Arrow = lang === "ar" ? ArrowLeft : ArrowRight;
 
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      
+
       <main className="pt-24 pb-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Header */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -48,176 +22,125 @@ const Sitemap = () => {
             className="text-center mb-16"
           >
             <h1 className="text-4xl lg:text-5xl font-bold text-foreground mb-4">
-              {currentLang === 'ar' ? 'خارطة الموقع' : 'Sitemap'}
+              {t("خريطة الموقع", "Sitemap")}
             </h1>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              {currentLang === 'ar'
-                ? 'تصفح جميع صفحات وأقسام موقع جمعية المهندسين البحرينية'
-                : 'Browse all pages and sections of the Bahrain Society of Engineers website'
-              }
+              {t("تصفح الصفحات الرئيسية وروابط أقسام جمعية المهندسين البحرينية", "Browse the main pages and sections of the Bahrain Society of Engineers")}
             </p>
           </motion.div>
 
           <div className="grid lg:grid-cols-3 gap-8">
-            {/* Main Navigation */}
-            <div className="lg:col-span-2">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.1 }}
+              className="lg:col-span-2 bg-card border border-border rounded-2xl p-6 shadow-lg"
+            >
+              <h2 className="text-xl font-bold text-foreground mb-6 flex items-center gap-2">
+                <FileText className="w-5 h-5 text-primary" />
+                {t("التنقل الرئيسي", "Main Navigation")}
+              </h2>
+
+              <div className="grid sm:grid-cols-2 gap-3">
+                {primaryNavItems.map((item, index) => (
+                  <motion.a
+                    key={item.path}
+                    href={item.path}
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.4, delay: 0.15 + index * 0.05 }}
+                    className="flex items-center gap-3 rounded-xl border border-border p-4 hover:border-primary/50 hover:bg-muted/50 transition-colors"
+                  >
+                    <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center shrink-0">
+                      <Home className="w-5 h-5 text-primary" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="font-bold text-foreground truncate">{t(item.ar, item.en)}</div>
+                      <div className="text-xs text-muted-foreground truncate">{item.path}</div>
+                    </div>
+                    <Arrow className="w-4 h-4 text-muted-foreground ms-auto shrink-0" />
+                  </motion.a>
+                ))}
+              </div>
+            </motion.div>
+
+            <div className="space-y-6">
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.1 }}
+                transition={{ duration: 0.6, delay: 0.25 }}
                 className="bg-card border border-border rounded-2xl p-6 shadow-lg"
               >
                 <h2 className="text-xl font-bold text-foreground mb-6 flex items-center gap-2">
-                  <FileText className="w-5 h-5 text-primary" />
-                  {currentLang === 'ar' ? 'التنقل الرئيسي' : 'Main Navigation'}
+                  <Globe className="w-5 h-5 text-primary" />
+                  {t("أقسام الجمعية", "Society Sections")}
                 </h2>
 
                 <div className="space-y-4">
-                  {navGroups.map((group, index) => {
-                    const Icon = getGroupIcon(group.id);
-                    const isExpanded = expandedGroups.has(group.id);
-
-                    return (
-                      <motion.div
-                        key={group.id}
-                        initial={{ opacity: 0, x: -20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ duration: 0.4, delay: 0.2 + index * 0.1 }}
-                        className="border border-border rounded-xl overflow-hidden"
-                      >
-                        <button
-                          onClick={() => toggleGroup(group.id)}
-                          className="w-full flex items-center justify-between p-4 bg-muted/50 hover:bg-muted transition-colors"
-                        >
-                          <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
-                              <Icon className="w-5 h-5 text-primary" />
-                            </div>
-                            <div className="text-left">
-                              <h3 className="font-bold text-foreground">
-                                {t(group.ar, group.en)}
-                              </h3>
-                              <p className="text-xs text-muted-foreground">
-                                {group.items.length} {currentLang === 'ar' ? 'صفحات' : 'pages'}
-                              </p>
-                            </div>
-                          </div>
-                          <ChevronRight
-                            className={`w-5 h-5 text-muted-foreground transition-transform duration-300 ${
-                              isExpanded ? 'rotate-90' : ''
-                            }`}
-                          />
-                        </button>
-
-                        <motion.div
-                          initial={false}
-                          animate={{
-                            height: isExpanded ? "auto" : 0,
-                            opacity: isExpanded ? 1 : 0
-                          }}
-                          transition={{ duration: 0.3 }}
-                          className="overflow-hidden"
-                        >
-                          <div className="p-4 pt-0">
-                            <ul className="space-y-2">
-                              {group.items.map((item) => (
-                                <li key={item.path}>
-                                  <a
-                                    href={item.path}
-                                    className="flex items-center gap-2 p-2 rounded-lg hover:bg-muted/50 transition-colors text-sm text-muted-foreground hover:text-foreground"
-                                  >
-                                    <Arrow className="w-4 h-4" />
-                                    <span>{t(item.ar, item.en)}</span>
-                                  </a>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        </motion.div>
-                      </motion.div>
-                    );
-                  })}
-                </div>
-              </motion.div>
-            </div>
-
-            {/* Related Sites */}
-            <div>
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.3 }}
-                className="bg-card border border-border rounded-2xl p-6 shadow-lg"
-              >
-                <h2 className="text-xl font-bold text-foreground mb-6 flex items-center gap-2">
-                  <ExternalLink className="w-5 h-5 text-primary" />
-                  {currentLang === 'ar' ? 'المواقع المرتبطة' : 'Related Sites'}
-                </h2>
-
-                <div className="space-y-3">
-                  {relatedSites.map((site, index) => (
-                    <motion.a
-                      key={site.en}
-                      href={site.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                  {affiliatedSites.map((site, index) => (
+                    <motion.div
+                      key={site.id}
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.4, delay: 0.4 + index * 0.1 }}
-                      className="flex items-center gap-3 p-3 rounded-xl border border-border hover:border-primary/50 hover:bg-muted/50 transition-all group"
+                      transition={{ duration: 0.4, delay: 0.3 + index * 0.08 }}
+                      className="rounded-xl border border-border overflow-hidden"
                     >
-                      <img
-                        src={site.logo}
-                        alt={t(site.ar, site.en)}
-                        className="w-10 h-10 rounded-full object-contain bg-card p-1"
-                      />
-                      <div className="flex-1 min-w-0">
-                        <div className="font-bold text-foreground text-sm truncate">
-                          {t(site.ar, site.en)}
+                      <a
+                        href={localizedUrl(site.url, lang)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-3 p-3 bg-muted/40 hover:bg-muted transition-colors"
+                      >
+                        <img src={site.logo} alt={t(site.ar, site.en)} className="w-10 h-10 rounded-full object-contain bg-card p-1 ring-1 ring-border" />
+                        <div className="min-w-0 flex-1">
+                          <div className="font-bold text-foreground text-sm truncate">{t(site.ar, site.en)}</div>
+                          <div className="text-xs text-muted-foreground truncate">{t(site.descAr, site.descEn)}</div>
                         </div>
-                        <div className="text-xs text-muted-foreground truncate">
-                          {site.url}
-                        </div>
-                      </div>
-                      <ExternalLink className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
-                    </motion.a>
+                        <ExternalLink className="w-4 h-4 text-muted-foreground shrink-0" />
+                      </a>
+                      <ul className="p-3 pt-0 space-y-1">
+                        {site.links.slice(1).map((link, linkIndex) => (
+                          <li key={`${site.id}-${link.en}-${linkIndex}`}>
+                            <a
+                              href={localizedUrl(link.url, lang)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-muted-foreground hover:bg-muted/60 hover:text-primary transition-colors"
+                            >
+                              <Arrow className="w-3.5 h-3.5 shrink-0" />
+                              <span className="truncate">{t(link.ar, link.en)}</span>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </motion.div>
                   ))}
                 </div>
               </motion.div>
 
-              {/* Quick Stats */}
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.5 }}
-                className="bg-gradient-to-br from-primary to-primary/80 text-primary-foreground rounded-2xl p-6 shadow-lg mt-6"
+                transition={{ duration: 0.6, delay: 0.45 }}
+                className="bg-gradient-to-br from-primary to-primary/80 text-primary-foreground rounded-2xl p-6 shadow-lg"
               >
-                <h2 className="text-xl font-bold mb-4">
-                  {currentLang === 'ar' ? 'إحصائيات سريعة' : 'Quick Stats'}
+                <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
+                  <Users className="w-5 h-5" />
+                  {t("إحصائيات سريعة", "Quick Stats")}
                 </h2>
                 <div className="space-y-3">
                   <div className="flex justify-between items-center">
-                    <span className="text-primary-foreground/80">
-                      {currentLang === 'ar' ? 'إجمالي الصفحات' : 'Total Pages'}
-                    </span>
-                    <span className="font-bold text-2xl">
-                      {navGroups.reduce((acc, group) => acc + group.items.length, 0)}
-                    </span>
+                    <span className="text-primary-foreground/80">{t("الصفحات الداخلية", "Internal Pages")}</span>
+                    <span className="font-bold text-2xl">{primaryNavItems.length}</span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-primary-foreground/80">
-                      {currentLang === 'ar' ? 'الأقسام الرئيسية' : 'Main Sections'}
-                    </span>
-                    <span className="font-bold text-2xl">
-                      {navGroups.length}
-                    </span>
+                    <span className="text-primary-foreground/80">{t("أقسام الجمعية", "Society Sections")}</span>
+                    <span className="font-bold text-2xl">{affiliatedSites.length}</span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-primary-foreground/80">
-                      {currentLang === 'ar' ? 'المواقع المرتبطة' : 'Related Sites'}
-                    </span>
+                    <span className="text-primary-foreground/80">{t("إجمالي الروابط", "Total Links")}</span>
                     <span className="font-bold text-2xl">
-                      {relatedSites.length}
+                      {primaryNavItems.length + affiliatedSites.reduce((acc, site) => acc + site.links.length, 0)}
                     </span>
                   </div>
                 </div>

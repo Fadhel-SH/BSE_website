@@ -1,49 +1,44 @@
-// Development & Code by Ultra Cube Team
-// www.ucubetech.com
-// https://github.com/ultra-cube
-
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import bseLogo from "@/assets/bse-logo.png";
-import { MapPin, Phone, Mail } from "lucide-react";
+import { MapPin, Phone, Mail, ExternalLink } from "lucide-react";
+import { affiliatedSites, externalUrls, localizedUrl, primaryNavItems } from "@/data/navigation";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const Footer = () => {
   const { lang, t } = useLanguage();
-  const currentLang = lang;
+  const bseUrl = (key: keyof typeof externalUrls.bse) => localizedUrl(externalUrls.bse[key], lang);
 
   return (
     <>
-      {/* Footer Separator */}
       <div className="w-full h-[3px] bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-600"></div>
-      
-      {/* Professional Footer - Modern Blueprint Style */}
+
       <footer className="bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 text-white relative overflow-hidden">
-        {/* Background Pattern */}
         <div className="absolute inset-0 opacity-5">
           <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500 rounded-full blur-3xl"></div>
           <div className="absolute bottom-0 left-0 w-96 h-96 bg-indigo-500 rounded-full blur-3xl"></div>
         </div>
-        
+
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-12">
-            {/* Brand Section */}
             <div className="lg:col-span-1">
-              <motion.img 
-                src={bseLogo} 
-                alt={currentLang === 'ar' ? 'شعار جمعية المهندسين البحرينية' : 'BSE Logo'}
+              <motion.img
+                src={bseLogo}
+                alt={t("شعار جمعية المهندسين البحرينية", "BSE Logo")}
                 className="w-24 h-24 rounded-full mb-6 border-4 border-white/10 shadow-2xl"
                 whileHover={{ scale: 1.05 }}
               />
               <h3 className="text-2xl font-bold text-white mb-2">
-                {currentLang === 'ar' ? 'جمعية المهندسين البحرينية' : 'Bahrain Society of Engineers'}
+                {t("جمعية المهندسين البحرينية", "Bahrain Society of Engineers")}
               </h3>
               <p className="text-blue-300 text-sm mb-4 font-medium">
-                {currentLang === 'ar' ? 'منذ عام 1972' : 'Since 1972'}
+                {t("منذ عام 1972", "Since 1972")}
               </p>
               <p className="text-white/70 text-sm leading-relaxed mb-6">
-                {currentLang === 'ar' 
-                  ? 'المنظمة المهنية الرائدة في البحرين، تعمل على تطوير المهندسين ورفع مستوى المهنة الهندسية.'
-                  : 'The leading professional organization in Bahrain, working to develop engineers and elevate the engineering profession.'}
+                {t(
+                  "المنظمة المهنية الرائدة في البحرين، تعمل على تطوير المهندسين ورفع مستوى المهنة الهندسية.",
+                  "The leading professional organization in Bahrain, working to develop engineers and elevate the engineering profession."
+                )}
               </p>
               <div className="flex gap-3">
                 <a href="https://facebook.com/BSEMohandis" target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-blue-600/20 hover:bg-blue-500/30 border border-blue-400/30 rounded-xl flex items-center justify-center transition-all duration-300 hover:scale-110">
@@ -70,51 +65,67 @@ const Footer = () => {
                 </a>
               </div>
             </div>
-            
-            {/* Quick Links */}
+
             <div>
               <h4 className="text-sm font-bold text-white mb-6 font-mono uppercase tracking-wider flex items-center gap-2">
                 <span className="w-2 h-2 bg-blue-500 rounded-full"></span>
-                {currentLang === 'ar' ? 'روابط سريعة' : 'Quick Links'}
+                {t("روابط سريعة", "Quick Links")}
               </h4>
               <ul className="space-y-3">
-                <li><a href="/about-us" className="text-white/70 hover:text-blue-300 text-sm transition-colors duration-300 flex items-center gap-2 group"><span className="w-1.5 h-1.5 bg-blue-500/50 rounded-full group-hover:bg-blue-400 transition-colors"></span>{currentLang === 'ar' ? 'من نحن' : 'About Us'}</a></li>
-                <li><a href="/founders" className="text-white/70 hover:text-blue-300 text-sm transition-colors duration-300 flex items-center gap-2 group"><span className="w-1.5 h-1.5 bg-blue-500/50 rounded-full group-hover:bg-blue-400 transition-colors"></span>{currentLang === 'ar' ? 'المؤسسون' : 'Founders'}</a></li>
-                <li><a href="/board-of-directors" className="text-white/70 hover:text-blue-300 text-sm transition-colors duration-300 flex items-center gap-2 group"><span className="w-1.5 h-1.5 bg-blue-500/50 rounded-full group-hover:bg-blue-400 transition-colors"></span>{currentLang === 'ar' ? 'مجلس الإدارة' : 'Board of Directors'}</a></li>
-                <li><a href="/training-courses" className="text-white/70 hover:text-blue-300 text-sm transition-colors duration-300 flex items-center gap-2 group"><span className="w-1.5 h-1.5 bg-blue-500/50 rounded-full group-hover:bg-blue-400 transition-colors"></span>{currentLang === 'ar' ? 'الدورات التدريبية' : 'Training Courses'}</a></li>
-                <li><a href="/contact" className="text-white/70 hover:text-blue-300 text-sm transition-colors duration-300 flex items-center gap-2 group"><span className="w-1.5 h-1.5 bg-blue-500/50 rounded-full group-hover:bg-blue-400 transition-colors"></span>{currentLang === 'ar' ? 'تواصل معنا' : 'Contact Us'}</a></li>
+                {primaryNavItems.map((item) => (
+                  <li key={item.path}>
+                    <Link to={item.path} className="text-white/70 hover:text-blue-300 text-sm transition-colors duration-300 flex items-center gap-2 group">
+                      <span className="w-1.5 h-1.5 bg-blue-500/50 rounded-full group-hover:bg-blue-400 transition-colors"></span>
+                      {t(item.ar, item.en)}
+                    </Link>
+                  </li>
+                ))}
+                <li>
+                  <a href="/#contact" className="text-white/70 hover:text-blue-300 text-sm transition-colors duration-300 flex items-center gap-2 group">
+                    <span className="w-1.5 h-1.5 bg-blue-500/50 rounded-full group-hover:bg-blue-400 transition-colors"></span>
+                    {t("تواصل معنا", "Contact Us")}
+                  </a>
+                </li>
               </ul>
             </div>
-            
-            {/* Publications */}
+
             <div>
               <h4 className="text-sm font-bold text-white mb-6 font-mono uppercase tracking-wider flex items-center gap-2">
                 <span className="w-2 h-2 bg-indigo-500 rounded-full"></span>
-                {currentLang === 'ar' ? 'إصدارات' : 'Publications'}
+                {t("أقسام الجمعية", "Society Sections")}
               </h4>
               <ul className="space-y-3">
-                <li><a href="https://bse.bh/ar/al-mohandis-magazine/" target="_blank" rel="noopener noreferrer" className="text-white/70 hover:text-indigo-300 text-sm transition-colors duration-300 flex items-center gap-2 group"><span className="w-1.5 h-1.5 bg-indigo-500/50 rounded-full group-hover:bg-indigo-400 transition-colors"></span>{currentLang === 'ar' ? 'مجلة المهندس' : 'Al-Mohandis Magazine'}</a></li>
-                <li><a href="https://bse.bh/ar/al-mohandis-times/" target="_blank" rel="noopener noreferrer" className="text-white/70 hover:text-indigo-300 text-sm transition-colors duration-300 flex items-center gap-2 group"><span className="w-1.5 h-1.5 bg-indigo-500/50 rounded-full group-hover:bg-indigo-400 transition-colors"></span>{currentLang === 'ar' ? 'المهندس تايمز' : 'Al-Mohandis Times'}</a></li>
-                <li><a href="/training-center" className="text-white/70 hover:text-indigo-300 text-sm transition-colors duration-300 flex items-center gap-2 group"><span className="w-1.5 h-1.5 bg-indigo-500/50 rounded-full group-hover:bg-indigo-400 transition-colors"></span>{currentLang === 'ar' ? 'مركز التدريب' : 'Training Center'}</a></li>
-                <li><a href="/committees" className="text-white/70 hover:text-indigo-300 text-sm transition-colors duration-300 flex items-center gap-2 group"><span className="w-1.5 h-1.5 bg-indigo-500/50 rounded-full group-hover:bg-indigo-400 transition-colors"></span>{currentLang === 'ar' ? 'اللجان الهندسية' : 'Engineering Committees'}</a></li>
+                {affiliatedSites.map((site) => (
+                  <li key={site.id}>
+                    <a
+                      href={localizedUrl(site.url, lang)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-white/70 hover:text-indigo-300 text-sm transition-colors duration-300 flex items-center gap-2 group"
+                    >
+                      <span className="w-1.5 h-1.5 bg-indigo-500/50 rounded-full group-hover:bg-indigo-400 transition-colors"></span>
+                      <span className="truncate">{t(site.ar, site.en)}</span>
+                      <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </a>
+                  </li>
+                ))}
               </ul>
             </div>
-            
-            {/* Contact Info */}
+
             <div>
               <h4 className="text-sm font-bold text-white mb-6 font-mono uppercase tracking-wider flex items-center gap-2">
                 <span className="w-2 h-2 bg-blue-400 rounded-full"></span>
-                {currentLang === 'ar' ? 'معلومات التواصل' : 'Contact Info'}
+                {t("معلومات التواصل", "Contact Info")}
               </h4>
               <div className="space-y-4">
                 <div className="flex items-start gap-3">
                   <MapPin className="w-5 h-5 text-blue-400 mt-0.5 flex-shrink-0" />
                   <div>
                     <p className="text-white/90 text-sm font-medium">
-                      {currentLang === 'ar' ? 'مبنى جمعية المهندسين' : 'BSE Building'}
+                      {t("مبنى جمعية المهندسين", "BSE Building")}
                     </p>
                     <p className="text-white/60 text-xs">
-                      {currentLang === 'ar' ? 'الجفير، البحرين' : 'Juffair, Bahrain'}
+                      {t("الجفير، البحرين", "Juffair, Bahrain")}
                     </p>
                   </div>
                 </div>
@@ -131,30 +142,49 @@ const Footer = () => {
                   </a>
                 </div>
               </div>
+
+              <h4 className="text-sm font-bold text-white mt-8 mb-4 font-mono uppercase tracking-wider flex items-center gap-2">
+                <span className="w-2 h-2 bg-indigo-400 rounded-full"></span>
+                {t("الإصدارات", "Publications")}
+              </h4>
+              <ul className="space-y-3">
+                <li>
+                  <a href={bseUrl("magazine")} target="_blank" rel="noopener noreferrer" className="text-white/70 hover:text-indigo-300 text-sm transition-colors duration-300 flex items-center gap-2 group">
+                    <span className="w-1.5 h-1.5 bg-indigo-500/50 rounded-full group-hover:bg-indigo-400 transition-colors"></span>
+                    {t("مجلة المهندس", "Al-Mohandis Magazine")}
+                  </a>
+                </li>
+                <li>
+                  <a href={bseUrl("times")} target="_blank" rel="noopener noreferrer" className="text-white/70 hover:text-indigo-300 text-sm transition-colors duration-300 flex items-center gap-2 group">
+                    <span className="w-1.5 h-1.5 bg-indigo-500/50 rounded-full group-hover:bg-indigo-400 transition-colors"></span>
+                    {t("المهندس تايمز", "Al-Mohandis Times")}
+                  </a>
+                </li>
+                <li>
+                  <a href={bseUrl("news")} target="_blank" rel="noopener noreferrer" className="text-white/70 hover:text-indigo-300 text-sm transition-colors duration-300 flex items-center gap-2 group">
+                    <span className="w-1.5 h-1.5 bg-indigo-500/50 rounded-full group-hover:bg-indigo-400 transition-colors"></span>
+                    {t("آخر الأخبار", "Latest News")}
+                  </a>
+                </li>
+              </ul>
             </div>
           </div>
-          
-
         </div>
       </footer>
-      
-      {/* Separate Bottom Bar */}
+
       <div className="bg-slate-950 border-t border-white/5">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
             <p className="text-white/40 text-xs font-mono">
-              {currentLang === 'ar' ? '© 2024 جمعية المهندسين البحرينية - جميع الحقوق محفوظة' : '© 2024 Bahrain Society of Engineers - All rights reserved'}
+              {t("© 2026 جمعية المهندسين البحرينية - جميع الحقوق محفوظة", "© 2026 Bahrain Society of Engineers - All rights reserved")}
             </p>
             <div className="flex items-center gap-6 text-xs">
-              <a href="/privacy" className="text-white/40 hover:text-blue-300 transition-colors duration-300">
-                {currentLang === 'ar' ? 'سياسة الخصوصية' : 'Privacy Policy'}
-              </a>
-              <a href="/terms" className="text-white/40 hover:text-blue-300 transition-colors duration-300">
-                {currentLang === 'ar' ? 'الشروط والأحكام' : 'Terms & Conditions'}
-              </a>
-              <a href="/sitemap" className="text-white/40 hover:text-blue-300 transition-colors duration-300">
-                {currentLang === 'ar' ? 'خريطة الموقع' : 'Sitemap'}
-              </a>
+              <Link to="/privacy" className="text-white/40 hover:text-blue-300 transition-colors duration-300">
+                {t("سياسة الخصوصية", "Privacy Policy")}
+              </Link>
+              <Link to="/terms" className="text-white/40 hover:text-blue-300 transition-colors duration-300">
+                {t("الشروط والأحكام", "Terms & Conditions")}
+              </Link>
             </div>
           </div>
         </div>

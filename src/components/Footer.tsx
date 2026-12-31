@@ -81,10 +81,10 @@ const Footer = () => {
                   </li>
                 ))}
                 <li>
-                  <a href="/#contact" className="text-white/70 hover:text-blue-300 text-sm transition-colors duration-300 flex items-center gap-2 group">
+                  <Link to="/contact" className="text-white/70 hover:text-blue-300 text-sm transition-colors duration-300 flex items-center gap-2 group">
                     <span className="w-1.5 h-1.5 bg-blue-500/50 rounded-full group-hover:bg-blue-400 transition-colors"></span>
                     {t("تواصل معنا", "Contact Us")}
-                  </a>
+                  </Link>
                 </li>
               </ul>
             </div>

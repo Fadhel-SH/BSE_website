@@ -8,9 +8,13 @@ import bseLogo from "@/assets/bse-logo.png";
 const RADIUS = 1;
 const THICKNESS = 0.16;
 
-const Coin = ({ autoRotate = true }: { autoRotate?: boolean }) => {
+const Coin = ({ autoRotate = true, logoSrc = bseLogo, accent = "#2563eb" }: { autoRotate?: boolean; logoSrc?: string; accent?: string }) => {
   const group = useRef<THREE.Group>(null);
-  const logo = useLoader(TextureLoader, bseLogo);
+  const rimMat = useRef<THREE.MeshStandardMaterial>(null);
+  const edgeMat = useRef<THREE.MeshStandardMaterial>(null);
+  const logo = useLoader(TextureLoader, logoSrc);
+  const targetAccent = useMemo(() => new THREE.Color(accent), [accent]);
+  const currentAccent = useRef(new THREE.Color(accent));
 
   useMemo(() => {
     logo.colorSpace = THREE.SRGBColorSpace;
@@ -18,8 +22,12 @@ const Coin = ({ autoRotate = true }: { autoRotate?: boolean }) => {
   }, [logo]);
 
   // slow, calm rotation: one full turn every ~26 seconds (only if autoRotate is true)
+  // + smoothly lerp accent materials toward the section color
   useFrame((_, delta) => {
     if (autoRotate && group.current) group.current.rotation.y += delta * ((Math.PI * 2) / 26);
+    currentAccent.current.lerp(targetAccent, Math.min(1, delta * 4));
+    if (rimMat.current) rimMat.current.color.copy(currentAccent.current);
+    if (edgeMat.current) edgeMat.current.color.copy(currentAccent.current);
   });
 
   return (
@@ -39,7 +47,7 @@ const Coin = ({ autoRotate = true }: { autoRotate?: boolean }) => {
           </mesh>
           <mesh position={[0, 0, 0.004]}>
             <ringGeometry args={[RADIUS * 0.88, RADIUS * 0.96, 160]} />
-            <meshStandardMaterial color="#c9d4e4" metalness={0.95} roughness={0.15} side={THREE.DoubleSide} />
+            <meshStandardMaterial ref={rimMat} color={accent} metalness={0.95} roughness={0.15} side={THREE.DoubleSide} />
           </mesh>
           {/* emblem, kept flat and legible over the metal field */}
           <mesh position={[0, 0, 0.006]}>
@@ -48,12 +56,18 @@ const Coin = ({ autoRotate = true }: { autoRotate?: boolean }) => {
           </mesh>
         </group>
       ))}
+
+      {/* accent-lit edge band */}
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[RADIUS * 1.001, RADIUS * 1.001, THICKNESS * 0.45, 160, 1, true]} />
+        <meshStandardMaterial ref={edgeMat} color={accent} metalness={0.9} roughness={0.25} side={THREE.DoubleSide} />
+      </mesh>
     </group>
   );
 };
 
 /** Real-time 3D coin minted from the society emblem (three.js / react-three-fiber) */
-const CoinLogo3D = ({ size = 320, autoRotate = true }: { size?: number; autoRotate?: boolean }) => (
+const CoinLogo3D = ({ size = 320, autoRotate = true, logo, accent }: { size?: number; autoRotate?: boolean; logo?: string; accent?: string }) => (
   <div style={{ width: size, height: size }} className="select-none" aria-hidden="true">
     <Canvas
       dpr={[1, 2]}
@@ -67,7 +81,7 @@ const CoinLogo3D = ({ size = 320, autoRotate = true }: { size?: number; autoRota
       <spotLight position={[0, 4, 3]} angle={0.6} intensity={1.6} penumbra={1} />
       <Suspense fallback={null}>
         <Float speed={0.8} rotationIntensity={0.08} floatIntensity={0.35}>
-          <Coin autoRotate={autoRotate} />
+          <Coin autoRotate={autoRotate} logoSrc={logo ?? bseLogo} accent={accent ?? "#2563eb"} />
         </Float>
         <ContactShadows position={[0, -1.5, 0]} opacity={0.3} scale={6} blur={2.8} far={3} />
       </Suspense>

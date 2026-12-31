@@ -11,11 +11,11 @@ import { LanguageProvider } from "@/contexts/LanguageContext";
 import { externalUrls } from "@/data/navigation";
 import Index from "./pages/Index";
 import AboutUs from "./pages/AboutUs";
-import Founders from "./pages/Founders";
 import Committees from "./pages/Committees";
 import Privacy from "./pages/Privacy";
 import Terms from "./pages/Terms";
 import ExternalRedirect from "./pages/ExternalRedirect";
+import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -31,7 +31,7 @@ const App = () => (
           <Route path="/" element={<Index />} />
           <Route path="/about" element={<Navigate to="/about-us" replace />} />
           <Route path="/about-us" element={<AboutUs />} />
-          <Route path="/founders" element={<Founders />} />
+          <Route path="/founders" element={<Navigate to="/about-us#founders" replace />} />
           <Route path="/committees" element={<Committees />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
@@ -42,7 +42,7 @@ const App = () => (
           <Route path="/systems-regulations" element={<ExternalRedirect url={externalUrls.bse.byLaws} />} />
           <Route path="/general-assembly-reports" element={<ExternalRedirect url={externalUrls.bse.agmReport} />} />
           <Route path="/scholarships" element={<ExternalRedirect url={externalUrls.bse.scholarships} />} />
-          <Route path="/contact" element={<ExternalRedirect url={externalUrls.bse.contact} />} />
+          <Route path="/contact" element={<Contact />} />
 
           <Route path="/training-center" element={<ExternalRedirect url={externalUrls.training.home} />} />
           <Route path="/about-training-center" element={<ExternalRedirect url={externalUrls.training.about} />} />

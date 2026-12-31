@@ -1,13 +1,14 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Calendar, MapPin, ArrowRight, ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Calendar, MapPin, ArrowRight, ArrowLeft, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import CoinLogo3D from '@/components/CoinLogo3D';
 import heroSkyline from '@/assets/hero-skyline.jpg';
 import heroConference from '@/assets/hero-conference.jpg';
 import heroTraining from '@/assets/hero-training.jpg';
 import heroAward from '@/assets/hero-award.jpg';
+import bseLogo from '@/assets/bse-logo.png';
 import { externalUrls, localizedUrl } from '@/data/navigation';
 import { useLanguage } from '@/contexts/LanguageContext';
 
@@ -32,7 +33,13 @@ const Hero = () => {
       hlAr: ['+5000 عضو', '+50 شريك', '+200 فعالية', '50 سنة خبرة'],
       hlEn: ['5000+ members', '50+ partners', '200+ events', '50 years of expertise'],
       ctaAr: 'استكشف الجمعية', ctaEn: 'Explore the Society', href: '/about-us',
-      secondaryAr: 'تواصل معنا', secondaryEn: 'Contact us', secondaryHref: '/#contact',
+      secondaryAr: 'تواصل معنا', secondaryEn: 'Contact us', secondaryHref: '/contact',
+      barAr: 'الجمعية', barEn: 'Society', logo: bseLogo, accent: '#2563eb',
+      links: [
+        { ar: 'عن الجمعية', en: 'About Us', href: '/about-us' },
+        { ar: 'اللجان', en: 'Committees', href: '/committees' },
+        { ar: 'اتصل بنا', en: 'Contact Us', href: '/contact' },
+      ],
     },
     {
       id: 2,
@@ -49,6 +56,12 @@ const Hero = () => {
       hlEn: ['Accredited courses', 'Certifications', 'Hands-on training', 'Expert trainers'],
       ctaAr: 'تصفح الدورات', ctaEn: 'Browse courses', href: localizedUrl(externalUrls.training.courses, lang),
       secondaryAr: 'عن المركز', secondaryEn: 'About the center', secondaryHref: localizedUrl(externalUrls.training.about, lang),
+      barAr: 'مركز التدريب', barEn: 'Training Center', logo: '/training-logo.png', accent: '#0d9488',
+      links: [
+        { ar: 'الدورات التدريبية', en: 'Training Courses', href: localizedUrl(externalUrls.training.courses, lang) },
+        { ar: 'عن المركز', en: 'About the Center', href: localizedUrl(externalUrls.training.about, lang) },
+        { ar: 'التسجيل', en: 'Registration', href: localizedUrl(externalUrls.training.registration, lang) },
+      ],
     },
     {
       id: 3,
@@ -65,6 +78,12 @@ const Hero = () => {
       hlEn: ['Conferences', 'Workshops', 'Professional meetups', 'Annual events'],
       ctaAr: 'زيارة موقع الفعاليات', ctaEn: 'Visit events site', href: localizedUrl(externalUrls.event.home, lang),
       secondaryAr: 'المؤتمرات القادمة', secondaryEn: 'Upcoming conferences', secondaryHref: localizedUrl(externalUrls.bse.conferences, lang),
+      barAr: 'الفعاليات', barEn: 'Events', logo: bseLogo, accent: '#7c3aed',
+      links: [
+        { ar: 'موقع الفعاليات', en: 'Events Hub', href: localizedUrl(externalUrls.event.home, lang) },
+        { ar: 'الفعاليات والأنشطة', en: 'Events & Activities', href: localizedUrl(externalUrls.bse.eventsActivities, lang) },
+        { ar: 'المؤتمرات', en: 'Conferences', href: localizedUrl(externalUrls.bse.conferences, lang) },
+      ],
     },
     {
       id: 4,
@@ -81,6 +100,12 @@ const Hero = () => {
       hlEn: ['News', 'Al Mohandis Magazine', 'Al Mohandis Times', 'Publications'],
       ctaAr: 'آخر الأخبار', ctaEn: 'Latest news', href: localizedUrl(externalUrls.bse.news, lang),
       secondaryAr: 'مجلة المهندس', secondaryEn: 'Al Mohandis Magazine', secondaryHref: localizedUrl(externalUrls.bse.magazine, lang),
+      barAr: 'المركز الإعلامي', barEn: 'Media Center', logo: bseLogo, accent: '#0284c7',
+      links: [
+        { ar: 'آخر الأخبار', en: 'Latest News', href: localizedUrl(externalUrls.bse.news, lang) },
+        { ar: 'مجلة المهندس', en: 'Al Mohandis Magazine', href: localizedUrl(externalUrls.bse.magazine, lang) },
+        { ar: 'المهندس تايمز', en: 'Al Mohandis Times', href: localizedUrl(externalUrls.bse.times, lang) },
+      ],
     },
     {
       id: 5,
@@ -97,6 +122,12 @@ const Hero = () => {
       hlEn: ['Distinguished Engineer', 'Best Graduation Project', 'Life Achievement', 'Annual honours'],
       ctaAr: 'عن الجائزة', ctaEn: 'About the award', href: localizedUrl(externalUrls.award.home, lang),
       secondaryAr: 'التقديم الآن', secondaryEn: 'Apply now', secondaryHref: localizedUrl(externalUrls.award.distinguishedEngineer, lang),
+      barAr: 'جائزة BSE', barEn: 'BSE Award', logo: '/award-logo.png', accent: '#d97706',
+      links: [
+        { ar: 'عن الجائزة', en: 'About the Award', href: localizedUrl(externalUrls.award.home, lang) },
+        { ar: 'المهندس المتميز', en: 'Distinguished Engineer', href: localizedUrl(externalUrls.award.distinguishedEngineer, lang) },
+        { ar: 'أفضل مشروع تخرج', en: 'Best Graduation Project', href: localizedUrl(externalUrls.award.bestGraduationProject, lang) },
+      ],
     },
   ];
 
@@ -183,7 +214,7 @@ const Hero = () => {
         <ChevronRight className="w-8 h-8 rtl:rotate-180" />
       </button>
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 py-24 min-h-[92vh] grid lg:grid-cols-[1.3fr_1fr] gap-10 items-center">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 pt-24 pb-56 min-h-[92vh] grid lg:grid-cols-[1.3fr_1fr] gap-10 items-center">
         <AnimatePresence mode="wait">
           <motion.div
             key={s.id}
@@ -219,24 +250,100 @@ const Hero = () => {
 
         <div className="hidden lg:flex justify-center">
           <motion.div
+            key={`coin-${s.id}`}
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.9, delay: 0.2 }}
           >
-            <CoinLogo3D size={320} />
+            <CoinLogo3D size={320} logo={s.logo} accent={s.accent} />
           </motion.div>
         </div>
       </div>
 
-      <div className="absolute bottom-8 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 z-20 flex gap-2">
-        {slides.map((sl, i) => (
-          <button
-            key={sl.id}
-            onClick={() => setCurrentSlide(i)}
-            aria-label={`${t('الشريحة', 'Slide')} ${i + 1}`}
-            className={`h-2 rounded-full transition-all duration-300 ${currentSlide === i ? 'bg-white w-8' : 'bg-white/40 w-2 hover:bg-white/70'}`}
-          />
-        ))}
+      {/* bottom fade spanning the full width of the slider */}
+      <div
+        className="absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-black/85 via-black/45 to-transparent pointer-events-none"
+        aria-hidden="true"
+      />
+
+      {/* section quick links + selector */}
+      <div className="absolute inset-x-0 bottom-0 z-20 pb-6 px-4">
+        <div className="max-w-7xl mx-auto flex flex-col items-center gap-4 pointer-events-none">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={`links-${s.id}`}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.35 }}
+              className="pointer-events-auto flex flex-wrap justify-center gap-2"
+            >
+              {s.links.map((l) => {
+                const external = l.href.startsWith('http');
+                const cls =
+                  'flex items-center gap-1.5 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md px-4 py-1.5 text-xs font-semibold text-white transition-all duration-300 hover:scale-105';
+                const inner = (
+                  <>
+                    {t(l.ar, l.en)}
+                    {external ? <ExternalLink className="w-3 h-3 opacity-70" /> : <Arrow className="w-3 h-3" />}
+                  </>
+                );
+                return external ? (
+                  <a key={l.en} href={l.href} target="_blank" rel="noopener noreferrer" className={cls}>
+                    {inner}
+                  </a>
+                ) : (
+                  <Link key={l.en} to={l.href} className={cls}>
+                    {inner}
+                  </Link>
+                );
+              })}
+            </motion.div>
+          </AnimatePresence>
+
+          <div className="pointer-events-auto flex items-end gap-1.5 rounded-[1.75rem] bg-white/10 backdrop-blur-xl px-3 py-2.5 shadow-2xl max-w-[calc(100vw-2rem)] overflow-x-auto">
+            {slides.map((sl, i) => {
+              const active = currentSlide === i;
+              return (
+                <button
+                  key={sl.id}
+                  onClick={() => setCurrentSlide(i)}
+                  aria-label={`${t('القسم', 'Section')}: ${t(sl.barAr, sl.barEn)}`}
+                  aria-current={active ? 'true' : undefined}
+                  className={`group relative flex flex-col items-center gap-1 rounded-2xl px-3 pt-2 pb-1.5 transition-all duration-300 ${
+                    active ? 'bg-white/15 scale-105' : 'hover:bg-white/10 opacity-75 hover:opacity-100'
+                  }`}
+                >
+                  <span className="relative">
+                    <img
+                      src={sl.logo}
+                      alt=""
+                      aria-hidden="true"
+                      className={`w-12 h-12 rounded-full object-contain bg-white p-1 shadow-lg transition-all duration-300 ${
+                        active ? 'ring-2 ring-white scale-110' : 'ring-1 ring-white/20 group-hover:ring-white/50'
+                      }`}
+                    />
+                    {active && (
+                      <motion.span
+                        layoutId="hero-bar-dot"
+                        className="absolute -bottom-0.5 -end-0.5 w-4 h-4 rounded-full border-2 border-black/40"
+                        style={{ backgroundColor: sl.accent }}
+                        transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                      />
+                    )}
+                  </span>
+                  <span
+                    className={`text-[11px] font-bold whitespace-nowrap transition-colors duration-300 ${
+                      active ? 'text-white' : 'text-white/65 group-hover:text-white'
+                    }`}
+                  >
+                    {t(sl.barAr, sl.barEn)}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
     </section>
   );

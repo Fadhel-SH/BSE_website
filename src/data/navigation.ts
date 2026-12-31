@@ -41,9 +41,9 @@ export const localizedUrl = (url: LocalizedUrl, lang: SiteLang) =>
 
 export const primaryNavItems: PrimaryNavItem[] = [
   { ar: "الرئيسية", en: "Home", path: "/" },
-  { ar: "عن الجمعية", en: "About Society", path: "/about-us" },
-  { ar: "المؤسسون", en: "Founders", path: "/founders" },
+  { ar: "عن الجمعية والمؤسسون", en: "About & Founders", path: "/about-us" },
   { ar: "اللجان", en: "Committees", path: "/committees" },
+  { ar: "اتصل بنا", en: "Contact Us", path: "/contact" },
 ];
 
 export const externalUrls = {

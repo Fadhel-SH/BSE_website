@@ -707,7 +707,7 @@ const HomeSections = () => {
                 </div>
               ))}
               <div className="flex flex-wrap gap-3 pt-1">
-                <MoreButton href={bseUrl("contact")} label={t("صفحة التواصل", "Contact page")} />
+                <MoreButton href="/contact" label={t("صفحة التواصل", "Contact page")} />
                 <Button asChild variant="outline" className="rounded-full">
                   <a
                     href="https://www.google.com/maps/search/?api=1&query=Bahrain+Society+of+Engineers+Juffair"
